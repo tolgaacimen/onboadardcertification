@@ -5,7 +5,7 @@ Günlük kullanım: `kilavuz/OnBoard-kullanim-kilavuzu.pdf`
 ## Siteyi değiştirmek (kaynak dosyalar, Node.js gerekir)
 - `config.json`: `unvan` (resmî ticaret unvanı), `kvkkEposta` (KVKK başvuru adresi), telefon, WhatsApp, e-posta, adres, alan adı, Google betiği adresi (`googleUrl`)
 - `content.mjs`: hizmet metinleri. `standards.mjs`: bilgi köşesi. `wizard.mjs`: teklif sihirbazı soruları. `kvkk.mjs`: KVKK aydınlatma metni
-- `blog.mjs`: blog. Yazılar Google tablosundaki `Blog` sayfasından ve `OnBoard Blog` klasöründeki Word dosyalarından üretim sırasında alınır. Google tarafında blog kurulu değilse `blog/` klasöründeki örnekler kullanılır.
+- `blog.mjs`: blog. Yazılar Google tablosundaki `Blog` sayfasından ve `OnBoard Blog` klasöründeki Word dosyalarından üretim sırasında alınır. `blog/` klasöründeki örnekler yalnızca `--demo` içindir.
 - `en.json`: İngilizce karşılıklar (Türkçe metin: İngilizce metin). Eksik kalanlar `en-eksik.json` dosyasına yazılır.
 - `npm install`, sonra `node build.mjs`: siteyi `dist/` klasörüne üretir. Yayınlanacak klasör budur, İngilizce sayfalar `dist/en/` içindedir.
 - `domain` alanı arama motorları için site haritası ve dil bağlantılarında kullanılır.

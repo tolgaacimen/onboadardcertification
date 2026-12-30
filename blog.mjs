@@ -1,5 +1,5 @@
 // Blog: yazılar firmanın Google tablosundaki "Blog" sayfasından, içerikleri Drive klasöründeki Word dosyalarından gelir.
-// Google tarafında blog henüz kurulmadıysa blog/ klasöründeki örnek yazılar kullanılır.
+// Google tarafında blog henüz kurulmadıysa blog boş görünür. blog/ klasöründeki örnekler yalnızca --demo içindir.
 import fs from 'node:fs';
 import mammoth from 'mammoth';
 
@@ -16,6 +16,7 @@ async function source(cfg, local) {
   if (!local && cfg.googleUrl) { const t = await ask(cfg.googleUrl + '?blog=liste');
     if (t.trimStart()[0] === '{') return { list: JSON.parse(t).yazilar, get: async id => { const r = JSON.parse(await ask(`${cfg.googleUrl}?blog=${encodeURIComponent(id)}`)); if (!r.veri) throw new Error('Word dosyası okunamadı'); return Buffer.from(r.veri, 'base64'); } };
     if (!/^"?Tarih"?,/.test(t.trimStart())) throw new Error('Google betiği beklenmeyen bir cevap verdi, site eski haliyle kalıyor.'); }
+  if (!local) return { list: [] };
   return { list: fs.existsSync('blog/yazilar.json') ? JSON.parse(fs.readFileSync('blog/yazilar.json', 'utf8')) : [], get: async f => fs.readFileSync('blog/' + f) };
 }
 
