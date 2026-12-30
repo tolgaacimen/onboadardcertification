@@ -39,7 +39,7 @@ function scan() {
   const paint = () => { const r = plate.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!r.width) return; w = r.width;
     [['weld', weldBase], ['xray', weldXray]].forEach(([id, f]) => { const cv = document.getElementById(id); cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); c.scale(d, d); f(c, r.width, r.height); }); set(pos.value / 100); };
   const set = p => { const G = Math.min(300, w * .44), x = Math.max(G / 2, Math.min(w - G / 2, p * w)); plate.style.setProperty('--l', x - G / 2 + 'px'); plate.style.setProperty('--r', x + G / 2 + 'px');
-    const hit = DEFECTS.find(f => Math.abs(f[0] * w - x) < L * .42), k = hit ? L(...hit[1]) : L('Belirti yok', 'No indication'); if (k !== last) { last = k; found.firstChild.textContent = k; found.lastChild.textContent = hit ? L(...hit[2]) : L('Bu bölgede hata görünmüyor.', 'No defect visible in this area.'); } };
+    const near = DEFECTS.reduce((a, f) => Math.abs(f[0] * w - x) < Math.abs(a[0] * w - x) ? f : a), hit = Math.abs(near[0] * w - x) < w * .085 && near, k = hit ? L(...hit[1]) : L('Belirti yok', 'No indication'); if (k !== last) { last = k; found.firstChild.textContent = k; found.lastChild.textContent = hit ? L(...hit[2]) : L('Bu bölgede hata görünmüyor.', 'No defect visible in this area.'); } };
   const drag = ev => { auto = false; const r = plate.getBoundingClientRect(), p = (ev.clientX - r.left) / r.width; pos.value = p * 100; set(p); };
   plate.onpointermove = drag; plate.onpointerdown = drag; pos.oninput = () => { auto = false; set(pos.value / 100); };
   const ro = new ResizeObserver(paint); ro.observe(plate);
