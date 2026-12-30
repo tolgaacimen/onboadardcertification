@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build.mjs" },
-  "dependencies": { "mammoth": "1.13.1", "sharp": "0.35.6" }
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "mammoth": "1.13.1"
+  }
 }

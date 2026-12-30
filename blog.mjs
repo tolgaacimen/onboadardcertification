@@ -1,9 +1,7 @@
 // Blog: yazılar firmanın Google tablosundaki "Blog" sayfasından, içerikleri Drive klasöründeki Word dosyalarından gelir.
 // Google tarafında blog henüz kurulmadıysa blog/ klasöründeki örnek yazılar kullanılır.
 import fs from 'node:fs';
-import crypto from 'node:crypto';
 import mammoth from 'mammoth';
-import sharp from 'sharp';
 
 const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -23,14 +21,9 @@ async function source(cfg, local) {
 
 // Word içeriğini site düzenine çevirir. Yazı tipi, renk ve boyut Word'den alınmaz, sitenin görünümü kullanılır.
 export async function convert(buf, title) {
-  const pics = [];
-  const image = mammoth.images.imgElement(async im => { try {
-      const { data, info } = await sharp(await im.readAsBuffer()).rotate().resize({ width: 1400, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
-      const file = crypto.createHash('sha1').update(data).digest('hex').slice(0, 16) + '.webp';
-      if (!pics.some(p => p.file === file)) pics.push({ file, w: info.width, h: info.height, data }); return { src: 'assets/blog/' + file, width: String(info.width), height: String(info.height), loading: 'lazy' };
-    } catch { return { src: '' }; } }); // Word'ün eski çizim biçimleri (EMF, WMF) atlanır
+  const image = mammoth.images.imgElement(async () => ({ src: '' })); // blog yalnızca metindir, Word'deki görseller alınmaz
   let h = (await mammoth.convertToHtml({ buffer: buf }, { convertImage: image, styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => p:fresh", "p[style-name='Quote'] => blockquote:fresh", "p[style-name='Intense Quote'] => blockquote:fresh", 'u => u'] })).value;
-  h = h.replace(/<img[^>]*src=""[^>]*>/g, '').replace(/<a id="[^"]*"><\/a>/g, '').replace(/<a href="(?!https?:|mailto:|tel:|#)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, '$1').replace(/<a href="(https?:[^"]*)"[^>]*>/g, '<a href="$1" rel="noopener">')
+  h = h.replace(/<img[^>]*src=""[^>]*>/g, '').replace(/<a id="[^"]*"><\/a>/g, '').replace(/<p>\s*<\/p>/g, '').replace(/<a href="(?!https?:|mailto:|tel:|#)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, '$1').replace(/<a href="(https?:[^"]*)"[^>]*>/g, '<a href="$1" rel="noopener">')
     .replace(/<p>(?:(?!<\/p>)[\s\S])*?<a href="#_Toc[\s\S]*?<\/p>/g, '') // Word'ün içindekiler tablosu
     .replace(/<a href="#[^"]*"[^>]*>([\s\S]*?)<\/a>/g, '$1');
   const first = h.match(/^\s*<(h[1-6]|p)>([\s\S]*?)<\/\1>/); // Word'ün ilk satırı başlığın tekrarıysa bir daha yazılmaz
@@ -40,10 +33,8 @@ export async function convert(buf, title) {
   const lv = [...new Set([...h.matchAll(/<h([1-6])>/g)].map(m => m[1]))].sort();
   h = h.replace(/<(\/?)h([1-6])>/g, (m, s, n) => `<${s}h${Math.min(4, lv.indexOf(n) + 2)}>`).replace(/<h([2-4])>([\s\S]*?)<\/h\1>/g, (m, n, t) => plain(t) ? `<h${n}>${t.replace(/<\/?strong>/g, '')}</h${n}>` : t);
   h = h.replace(/<table>([\s\S]*?)<\/table>/g, (m, t) => { if (!t.includes('<thead>')) t = t.replace(/<tr>([\s\S]*?)<\/tr>/, (r, c) => `<thead><tr>${c.replace(/<(\/?)td/g, '<$1th')}</tr></thead><tbody>`) + '</tbody>'; return `<div class="tw" tabindex="0" role="region"><table>${t}</table></div>`; });
-  h = h.replace(/<p>\s*(<img[^>]*>)\s*<\/p>/g, '<figure>$1</figure>');
-  h = h.replace(/<img (?![^>]*alt=)/g, '<img alt="" ');
   const text = plain([...h.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(m => m[1]).find(p => plain(p).length > 60) || h);
-  return { html: h, pics, cover: pics[0], lead: text.length > 190 ? text.slice(0, 190).replace(/\s+\S*$/, '') + '…' : text };
+  return { html: h, lead: text.length > 190 ? text.slice(0, 190).replace(/\s+\S*$/, '') + '…' : text };
 }
 
 export async function loadBlog(cfg, { local } = {}) {
