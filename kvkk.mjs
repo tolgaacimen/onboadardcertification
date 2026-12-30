@@ -60,7 +60,7 @@ export const kvkk = [
  ],
  [
   "Belge sorgulamada ne görünür?",
-  "Sonuç yalnızca belge numarası ile soyad ya da firma adını birlikte bilen kişiye gösterilir. Kişi adı baş harfleriyle gizlenir. İletişim bilgisi ve kimlik numarası gösterilmez."
+  "Sonuç yalnızca belge numarası ile soyad ya da firma adını birlikte bilen kişiye gösterilir. Kişi adı baş harfleriyle gizlenir. İletişim bilgisi ve kimlik numarası gösterilmez. Belgenin PDF’i yüklenmişse aynı bilgilerle indirilebilir, PDF belgenin üzerindeki tüm bilgileri içerir."
  ],
  [
   "Verileri kimlere aktarıyoruz?",

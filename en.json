@@ -813,7 +813,6 @@
  "Kaynakçı ve personel": "Welders and personnel",
  "Belgelendirme ve muayene kuruluşları": "Certification and inspection bodies",
  "Demo için örnek belgeler:": "Sample certificates for the demo:",
- "OB-2026-0001 ve ÖRNEK (geçerli), OB-2023-0002 ve DENEME (süresi dolmuş)": "OB-2026-0001 and ÖRNEK (valid), OB-2023-0002 and DENEME (expired)",
  "Veri sorumlusu": "Data controller",
  "Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (KVKK) 10. maddesi uyarınca hazırlanmıştır.": "This notice is provided under Article 10 of the Turkish Personal Data Protection Law No. 6698 (KVKK).",
  "Hangi verileri, neden işliyoruz?": "Which data do we process, and why?",
@@ -844,7 +843,6 @@
  "Verileri nasıl topluyoruz?": "How do we collect the data?",
  "Veriler; bu sitedeki formlar, WhatsApp, e-posta ve telefon üzerinden sizin iletmenizle ya da siteyi ziyaretiniz sırasında elektronik ortamda, kısmen ya da tamamen otomatik yollarla toplanır. Belge kayıtları, belgelendirme sürecindeki başvuru bilgilerinden oluşturulur.": "Data is collected electronically, by fully or partly automated means, when you send it through the forms on this site, WhatsApp, email or phone, or when you visit the site. Certificate records are created from the application details given during certification.",
  "Belge sorgulamada ne görünür?": "What does the certificate check show?",
- "Sonuç yalnızca belge numarası ile soyad ya da firma adını birlikte bilen kişiye gösterilir. Kişi adı baş harfleriyle gizlenir. İletişim bilgisi ve kimlik numarası gösterilmez.": "A result is shown only to someone who knows both the certificate number and the surname or company name. Names of individuals are masked, showing only initials. Contact details and identity numbers are not shown.",
  "Verileri kimlere aktarıyoruz?": "Who do we transfer the data to?",
  "Google: belge kayıtlarının saklanması, sorgulama ve e-posta hizmeti için": "Google: for storing certificate records, the certificate check and email service",
  "WhatsApp (Meta): WhatsApp üzerinden yazmayı seçtiğinizde mesajlaşma için": "WhatsApp (Meta): for messaging, when you choose to write to us on WhatsApp",
@@ -877,5 +875,7 @@
  "Adres": "Address",
  "Bu sitede hangi kişisel verilerin, hangi amaçla işlendiği, kimlere aktarıldığı ve haklarınız.": "Which personal data this site processes, for what purpose, who it is transferred to and your rights.",
  "Hangi bilgilerinizi neden işlediğimizi, kime aktardığımızı ve haklarınızı burada bulabilirsiniz.": "Here you can see which data we process and why, who we transfer it to, and your rights.",
- "Bilgileriniz teklif hazırlamak ve size dönüş yapmak için kullanılır.": "Your details are used to prepare a quote and reply to you."
+ "Bilgileriniz teklif hazırlamak ve size dönüş yapmak için kullanılır.": "Your details are used to prepare a quote and reply to you.",
+ "OB-2026-0001-K7M ve ÖRNEK (geçerli), OB-2023-0002-P4R ve DENEME (süresi dolmuş)": "OB-2026-0001-K7M and ÖRNEK (valid), OB-2023-0002-P4R and DENEME (expired)",
+ "Sonuç yalnızca belge numarası ile soyad ya da firma adını birlikte bilen kişiye gösterilir. Kişi adı baş harfleriyle gizlenir. İletişim bilgisi ve kimlik numarası gösterilmez. Belgenin PDF’i yüklenmişse aynı bilgilerle indirilebilir, PDF belgenin üzerindeki tüm bilgileri içerir.": "A result is shown only to someone who knows both the certificate number and the surname or company name. Names of individuals are masked, showing only initials. Contact details and identity numbers are not shown. If a PDF of the certificate has been uploaded, it can be downloaded with the same details; the PDF contains everything printed on the certificate."
 }

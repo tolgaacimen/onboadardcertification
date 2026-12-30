@@ -3,7 +3,7 @@
 Kurulum, yayına alma ve WhatsApp adımları: `kilavuz/OnBoard-kullanim-kilavuzu.pdf`
 
 ## Siteyi değiştirmek (kaynak dosyalar, Node.js gerekir)
-- `config.json`: `unvan` (resmî ticaret unvanı), `kvkkEposta` (KVKK başvuru adresi), telefon, WhatsApp, e-posta, adres, alan adı, takvim ve sorgu adresleri
+- `config.json`: `unvan` (resmî ticaret unvanı), `kvkkEposta` (KVKK başvuru adresi), telefon, WhatsApp, e-posta, adres, alan adı, Google betiği adresi (`googleUrl`)
 - `content.mjs`: hizmet metinleri. `standards.mjs`: bilgi köşesi. `wizard.mjs`: teklif sihirbazı soruları. `kvkk.mjs`: KVKK aydınlatma metni
 - `en.json`: İngilizce karşılıklar (Türkçe metin: İngilizce metin). Eksik kalanlar `en-eksik.json` dosyasına yazılır.
 - `node build.mjs`: siteyi `dist/` klasörüne üretir. Yayınlanacak klasör budur, İngilizce sayfalar `dist/en/` içindedir.
@@ -13,5 +13,5 @@ Kurulum, yayına alma ve WhatsApp adımları: `kilavuz/OnBoard-kullanim-kilavuzu
 ## Yayın (Cloudflare Workers)
 Repo Cloudflare'a bağlandığında `wrangler.jsonc` yeterlidir: build command boş, deploy command `npx wrangler deploy`. `main` dalına gelen her değişiklik siteyi kendiliğinden günceller.
 
-E-posta, takvim ve sorgu adreslerini `config.json` içinde değiştirin, `dist/assets/ayarlar.js` her üretimde buradan yazılır.
-Takvim ve belge tabloları AYRI Google dosyalarında tutulmalıdır: takvim herkese açık yayınlanır.
+E-posta, Google betiği adresi (`googleUrl`)ni `config.json` içinde değiştirin, `dist/assets/ayarlar.js` her üretimde buradan yazılır.
+Takvim, belge sorgulama ve PDF'ler `google/onboard-google-betigi.gs` ile çalışır. Tablo ve PDF klasörü gizli kalır, web'de yayınlanmaz.

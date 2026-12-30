@@ -25,7 +25,7 @@ const quote = (svc, lang) => { const s = svc && tr(svc, lang), en = lang === 'en
   return `mailto:?subject=${encodeURIComponent((en ? 'Quote request' : 'Teklif talebi') + (s ? ': ' + s : ''))}&body=${encodeURIComponent(t)}`; };
 const waUrl = (svc, lang) => { if (!wa) return 'iletisim.html'; const s = svc && tr(svc, lang); return `https://wa.me/${wa}?text=${encodeURIComponent(lang === 'en' ? `Hello, I would like information about ${s || 'your services'}.` : `Merhaba, ${s || 'hizmetleriniz'} hakkında bilgi almak istiyorum.`)}`; };
 // Türkçe HTML'i metin metin İngilizceye çevirir. Çevirisi olmayan metin üretim sonunda listelenir.
-const localize = (h, lang, demo) => { h = h.replace('@@DEMOCAL@@', () => demo ? ` data-demo="${e(demoCal)}"` : '').replace('@@DEMOCHK@@', demo ? '<p class="small" id="dh"><b>Demo için örnek belgeler:</b> OB-2026-0001 ve ÖRNEK (geçerli), OB-2023-0002 ve DENEME (süresi dolmuş)</p>' : '');
+const localize = (h, lang, demo) => { h = h.replace('@@DEMOCAL@@', () => demo ? ` data-demo="${e(demoCal)}"` : '').replace('@@DEMOCHK@@', demo ? '<p class="small" id="dh"><b>Demo için örnek belgeler:</b> OB-2026-0001-K7M ve ÖRNEK (geçerli), OB-2023-0002-P4R ve DENEME (süresi dolmuş)</p>' : '');
   if (lang === 'en') h = h.split(/(<script[\s\S]*?<\/script>|<[^>]*>)/).map(x => x.startsWith('<script') ? x : x[0] === '<' ? x.replace(/ (alt|aria-label|placeholder|content|label|data-t|data-d|data-l|value)="([^"]*)"/g, (m, a, v) => a === 'value' && /^[a-z]+$/.test(v) || a === 'content' ? m : ` ${a}="${e(tr(un(v), lang))}"`) : e(tr(un(x), lang))).join('');
   return h.replace(/@@Q(.*?)@@/g, (m, s) => (demo ? e(quote(decodeURIComponent(s), lang)) : 'iletisim.html') + '" data-m="' + e(quote(decodeURIComponent(s), lang))).replace(/@@W(.*?)@@/g, (m, s) => e(waUrl(decodeURIComponent(s), lang))); };
 
@@ -72,7 +72,7 @@ const services = `<section class="svc"><h2>Üç alanda, uçtan uca</h2>${groups.
 
 const chkLink = `<section class="frame"><h2>Belge geçerli mi?</h2><div><p>Belge numarası ve soyad ile geçerliliğini hemen kontrol edin.</p><p class="acts" style="margin-top:14px"><a class="btn dark" href="belge-sorgulama.html">Belge sorgulayın</a></p></div></section>`;
 const calLink = `<section class="frame"><h2>Eğitim takvimi</h2><div><p>Açılacak eğitimlerin tarihlerini görün, WhatsApp’tan yer ayırtın.</p><p class="acts" style="margin-top:14px"><a class="btn dark" href="egitim-takvimi.html">Tarihleri görün</a></p></div></section>`;
-// Demoda gösterilen örnek satırlar. Gerçek sitede config.json > takvimCsv adresindeki tablo okunur.
+// Demoda gösterilen örnek satırlar. Gerçek sitede config.json > googleUrl adresindeki takvim okunur.
 const demoCal = `Tarih,Eğitim,Eğitim (İngilizce),Süre,Yer,Durum
 18.01.2027,TIG kaynakçı eğitimi,TIG welder training,5 gün,Atölye,Açık
 01.02.2027,ISO 9001 iç denetçi eğitimi,ISO 9001 internal auditor training,2 gün,Çevrim içi,Açık
@@ -126,11 +126,8 @@ window.AYAR = {
   // Teklif e-postalarının gideceği adres. Örnek: 'info@firmaadi.com'
   eposta: ${JSON.stringify(cfg.eposta)},
 
-  // Eğitim takvimi tablosunun "Web'de yayınla" ile alınan CSV adresi
-  takvimCsv: ${JSON.stringify(cfg.takvimCsv)},
-
-  // Belge sorgulama betiğinin /exec ile biten web uygulaması adresi
-  sorguUrl: ${JSON.stringify(cfg.sorguUrl)},
+  // Google betiğinin /exec ile biten web uygulaması adresi (takvim, belge sorgulama ve PDF)
+  googleUrl: ${JSON.stringify(cfg.googleUrl)},
 };
 `);
 for (const [id, p] of Object.entries(out)) for (const l of ['tr', 'en']) fs.writeFileSync(`dist/${l === 'en' ? 'en/' : ''}${file(id, l)}`, doc(id, p, l));
@@ -147,7 +144,7 @@ if (process.argv.includes('--demo')) {
   const frames = ['tr', 'en'].map(l => `<template id="nav-${l}">${fix(nav, l).replaceAll('@@ALTL@@', l === 'en' ? 'TR' : 'EN')}</template><template id="foot-${l}">${fix(foot(), l)}</template>`).join('');
   const tpl = live.flatMap(k => ['tr', 'en'].map(l => `<template id="p-${key(k, l)}" data-alt="#${key(k, l === 'en' ? 'tr' : 'en')}">${fix(out[k].body, l)}</template>`)).join('');
   fs.writeFileSync('OnBoard-demo.html', `<!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><title>OnBoard Certification sitesi</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="nv"></div><main></main><div id="ft"></div>${frames}${tpl}<script>const P=${JSON.stringify(P)};{let cur='',lang='';const $=i=>document.getElementById(i),put=(el,t)=>{el.replaceChildren(t.content.cloneNode(true));el.querySelectorAll('[data-p]').forEach(i=>i.src=P[i.dataset.p])};const go=()=>{let k=location.hash.slice(1)||'ana-sayfa';if(!$('p-'+k))k='ana-sayfa';if(k===cur)return;const first=!cur,t=$('p-'+k),l=k.startsWith('en-')?'en':'tr';cur=k;document.documentElement.lang=l;if(l!==lang){lang=l;put($('nv'),$('nav-'+l));put($('ft'),$('foot-'+l))}put(document.querySelector('main'),t);document.querySelector('.lang').href=t.dataset.alt;if(!first){scrollTo(0,0);boot()}};addEventListener('hashchange',go);go()}</script><script>${fs.readFileSync('assets/site.js', 'utf8')}</script></body></html>`);
+<html lang="tr"><head><meta charset="utf-8"><title>OnBoard Certification sitesi</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="nv"></div><main></main><div id="ft"></div>${frames}${tpl}<script>window.DEMO_PDF='${fs.readFileSync('google/OB-2026-0001-K7M.pdf').toString('base64')}';const P=${JSON.stringify(P)};{let cur='',lang='';const $=i=>document.getElementById(i),put=(el,t)=>{el.replaceChildren(t.content.cloneNode(true));el.querySelectorAll('[data-p]').forEach(i=>i.src=P[i.dataset.p])};const go=()=>{let k=location.hash.slice(1)||'ana-sayfa';if(!$('p-'+k))k='ana-sayfa';if(k===cur)return;const first=!cur,t=$('p-'+k),l=k.startsWith('en-')?'en':'tr';cur=k;document.documentElement.lang=l;if(l!==lang){lang=l;put($('nv'),$('nav-'+l));put($('ft'),$('foot-'+l))}put(document.querySelector('main'),t);document.querySelector('.lang').href=t.dataset.alt;if(!first){scrollTo(0,0);boot()}};addEventListener('hashchange',go);go()}</script><script>${fs.readFileSync('assets/site.js', 'utf8')}</script></body></html>`);
 }
 fs.writeFileSync('en-eksik.json', JSON.stringify([...missing], null, 0)); if (!missing.size) fs.rmSync('en-eksik.json');
 const miss = ['telefon', 'whatsapp', 'domain', 'unvan', 'adres', 'kvkkEposta'].filter(k => !cfg[k]);
