@@ -877,5 +877,11 @@
  "Bilgileriniz teklif hazırlamak ve size dönüş yapmak için kullanılır.": "Your details are used to prepare a quote and reply to you.",
  "OB-2026-0001-K7M ve ÖRNEK (geçerli), OB-2023-0002-P4R ve DENEME (süresi dolmuş)": "OB-2026-0001-K7M and ÖRNEK (valid), OB-2023-0002-P4R and DENEME (expired)",
  "Sonuç yalnızca belge numarası ile soyad ya da firma adını birlikte bilen kişiye gösterilir. Kişi adı baş harfleriyle gizlenir. İletişim bilgisi ve kimlik numarası gösterilmez. Belgenin PDF’i yüklenmişse aynı bilgilerle indirilebilir, PDF belgenin üzerindeki tüm bilgileri içerir.": "A result is shown only to someone who knows both the certificate number and the surname or company name. Names of individuals are masked, showing only initials. Contact details and identity numbers are not shown. If a PDF of the certificate has been uploaded, it can be downloaded with the same details; the PDF contains everything printed on the certificate.",
- "Üç adımda ihtiyacınızı seçin. Mesajınız hazırlanır, WhatsApp ya da e-posta ile siz gönderirsiniz. Yazdıklarınız bu sitede saklanmaz.": "Choose what you need in three steps. Your message is prepared and you send it by WhatsApp or email. What you type is not stored on this site."
+ "Üç adımda ihtiyacınızı seçin. Mesajınız hazırlanır, WhatsApp ya da e-posta ile siz gönderirsiniz. Yazdıklarınız bu sitede saklanmaz.": "Choose what you need in three steps. Your message is prepared and you send it by WhatsApp or email. What you type is not stored on this site.",
+ "Blog": "Blog",
+ "Sorunuzu WhatsApp’tan, telefonla ya da e-postayla iletin.": "Send us your question by WhatsApp, phone or e-mail.",
+ "Teklif mi istiyorsunuz?": "Do you need a quote?",
+ "Üç adımda ihtiyacınızı seçin, mesajınız hazırlansın.": "Choose what you need in three steps and your message will be prepared.",
+ "Telefon, WhatsApp ve e-posta ile bize ulaşın.": "Contact us by phone, WhatsApp or e-mail.",
+ "Belgelendirme, kaynak, muayene ve eğitim üzerine yazılar.": "Articles on certification, welding, inspection and training."
 }

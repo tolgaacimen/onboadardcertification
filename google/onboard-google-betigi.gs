@@ -1,11 +1,13 @@
 /**
- * OnBoard Certification site betiği: eğitim takvimi, belge sorgulama ve belge PDF'leri.
+ * OnBoard Certification site betiği: eğitim takvimi, belge sorgulama, belge PDF'leri ve blog.
  * Kurulum: boş bir Google E-Tablosu açın, Uzantılar > Apps Komut Dosyası içine bu dosyanın tamamını yapıştırın,
  * "kur" işlevini bir kez çalıştırın, sonra Web uygulaması olarak dağıtın. Tabloyu PAYLAŞMAYIN ve web'de YAYINLAMAYIN.
  */
 var TAKVIM = 'Eğitim Takvimi', SAYFA = 'Belgeler', KLASOR = 'OnBoard Belge PDF';
 var TAKVIM_BASLIK = ['Tarih', 'Eğitim', 'Eğitim (İngilizce)', 'Süre', 'Yer', 'Durum'];
 var BELGE_BASLIK = ['Belge No', 'Tür', 'Ad Soyad veya Firma', 'Standart', 'Kapsam', 'Geçerlilik', 'Durum'];
+var BLOG = 'Blog', BLOG_KLASOR = 'OnBoard Blog';
+var BLOG_BASLIK = ['Tarih', 'Başlık', 'Word dosyası', 'Durum', 'Başlık (İngilizce)', 'Word dosyası (İngilizce)', 'Sonuç'];
 var DENEME_SINIRI = 10; // aynı belge numarası için 10 dakikada en çok hatalı deneme
 
 // Bir kez çalıştırılır. Var olan sayfaların içine dokunmaz, yeniden çalıştırmak zarar vermez.
@@ -21,7 +23,88 @@ function kur() {
   if (!o.getProperty('klasor')) o.setProperty('klasor', DriveApp.createFolder(KLASOR).getId());
   var adres = DriveApp.getFolderById(o.getProperty('klasor')).getUrl();
   d.getSheetByName(SAYFA).getRange('A1').setNote('Belge PDF klasörü:\n' + adres + '\nDosya adı belge numarasıyla aynı olmalı, örneğin OB-2026-0001-K7M.pdf');
+  blogKur(d, o, g);
   Logger.log('Kurulum tamam. PDF klasörü: ' + adres);
+}
+
+function blogKur(d, o, g) {
+  sayfaKur(d, BLOG, BLOG_BASLIK, [[g(0), 'ÖRNEK: WPS, WPQR ve kaynakçı belgesi arasındaki fark', 'WPS WPQR ve kaynakci belgesi.docx', 'Taslak', '', '', '']], 1, 4, ['Yayında', 'Taslak']);
+  if (!o.getProperty('blogKlasor')) o.setProperty('blogKlasor', DriveApp.createFolder(BLOG_KLASOR).getId());
+  d.getSheetByName(BLOG).getRange('C1').setNote('Word klasörü:\n' + DriveApp.getFolderById(o.getProperty('blogKlasor')).getUrl() + '\nBuraya klasördeki dosyanın adını yazın. Boş bırakılırsa başlıkla aynı adlı dosya aranır.');
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'blogKontrol'; })) ScriptApp.newTrigger('blogKontrol').timeBased().everyHours(1).create();
+}
+
+// Tablo açılınca üst menüye "OnBoard Site" eklenir
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('OnBoard Site').addItem('Blogu şimdi yayınla', 'blogYayinla').addSeparator().addItem('Yayın bağlantısını ayarla (kurulum)', 'baglantiAyarla').addToUi();
+}
+
+// Cloudflare deploy hook adresi yalnızca burada, gizli ayarlarda durur. Repoya yazılmaz.
+function baglantiAyarla() {
+  var ui = SpreadsheetApp.getUi(), c = ui.prompt('Yayın bağlantısı', 'Cloudflare deploy hook adresini yapıştırın:', ui.ButtonSet.OK_CANCEL);
+  if (c.getSelectedButton() !== ui.Button.OK) return;
+  var u = c.getResponseText().trim();
+  if (!/^https:\/\/api\.cloudflare\.com\/client\/v4\/workers\/builds\/deploy_hooks\/[\w-]+$/.test(u)) return ui.alert('Bu bir deploy hook adresi değil. Kaydedilmedi.');
+  PropertiesService.getScriptProperties().setProperty('yayinAdresi', u); ui.alert('Kaydedildi.');
+}
+
+function blogYayinla() {
+  var ui = SpreadsheetApp.getUi(), b = blogOku(true);
+  var sorun = b.satirlar.filter(function (s) { return s.sorun; }).map(function (s) { return '• ' + (s.baslik || 'Başlıksız satır') + ': ' + s.sonuc; });
+  var tamam = siteyiYenile(b);
+  ui.alert((tamam ? b.yazilar.length + ' yazı siteye gönderildi. Birkaç dakika içinde görünür.' : 'Site yenilenemedi. Yayın bağlantısı ayarlanmamış ya da Cloudflare cevap vermedi.') + (sorun.length ? '\n\nDikkat:\n' + sorun.join('\n') : ''));
+}
+
+// Saatte bir çalışır. Tabloda ya da Word dosyalarında değişiklik varsa siteyi yeniler, günü gelen yazıyı yayınlar.
+function blogKontrol() {
+  var b = blogOku(true);
+  if (b.iz !== PropertiesService.getScriptProperties().getProperty('blogIz')) siteyiYenile(b);
+}
+
+function siteyiYenile(b) {
+  var o = PropertiesService.getScriptProperties(), u = o.getProperty('yayinAdresi'); if (!u) return false;
+  try { if (UrlFetchApp.fetch(u, { method: 'post', muteHttpExceptions: true }).getResponseCode() >= 300) return false; } catch (h) { Logger.log(h); return false; }
+  o.setProperty('blogIz', b.iz); return true;
+}
+
+// Blog sayfasını okur. yaz true ise her satırın durumunu Sonuç sütununa yazar.
+function blogOku(yaz) {
+  var d = SpreadsheetApp.getActiveSpreadsheet(), s = d.getSheetByName(BLOG), id = PropertiesService.getScriptProperties().getProperty('blogKlasor');
+  if (!s || !id) return null;
+  var tz = d.getSpreadsheetTimeZone(), a = s.getDataRange(), ham = a.getValues(), yazi = a.getDisplayValues(), bugun = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var bas = yazi[0].map(sade), k = {}; BLOG_BASLIK.forEach(function (b) { k[b] = bas.indexOf(sade(b)); if (k[b] < 0) throw new Error('Blog sayfasında sütun eksik: ' + b); });
+  var dosyalar = {}, l = DriveApp.getFolderById(id).getFiles();
+  while (l.hasNext()) { var f = l.next(), t = f.getMimeType(); if (t === WORD || t === GDOC) dosyalar[dosyaAdi(f.getName())] = f; }
+  var satirlar = [], yazilar = [], iz = [];
+  for (var i = 1; i < yazi.length; i++) {
+    var r = yazi[i], al = function (b) { return String(r[k[b]] || '').trim(); }, baslik = al('Başlık'), sonuc = '', sorun = true;
+    if (!r.some(function (h, j) { return j !== k['Sonuç'] && String(h).trim(); })) { satirlar.push(null); continue; }
+    var t2 = tarih(ham[i][k['Tarih']], tz), w = dosyalar[dosyaAdi(al('Word dosyası') || baslik)], en = al('Başlık (İngilizce)'), we = en && dosyalar[dosyaAdi(al('Word dosyası (İngilizce)') || en)];
+    if (sade(al('Durum')) !== 'YAYINDA') { sonuc = 'Taslak, sitede görünmez'; sorun = false; }
+    else if (!baslik) sonuc = 'Başlık yazın';
+    else if (!t2) sonuc = 'Tarihi gün.ay.yıl olarak yazın';
+    else if (!w) sonuc = 'Word dosyası klasörde bulunamadı';
+    else if (w.getSize() > 25e6) sonuc = 'Word dosyası 25 MB’tan büyük';
+    else if (t2 > bugun) { sonuc = 'Tarihi gelince yayınlanır'; sorun = false; }
+    else {
+      sorun = !!en && !we; sonuc = sorun ? 'Yayında, İngilizce Word bulunamadı' : 'Yayında';
+      var y = { tarih: t2.split('-').reverse().join('.'), baslik: baslik, dosya: w.getId() }; if (we && we.getSize() <= 25e6) { y.baslikEn = en; y.dosyaEn = we.getId(); }
+      yazilar.push(y); iz.push(JSON.stringify(y) + w.getLastUpdated().getTime() + (y.dosyaEn ? '/' + we.getLastUpdated().getTime() : ''));
+    }
+    satirlar.push({ baslik: baslik, sonuc: sonuc, sorun: sorun });
+  }
+  if (yaz && satirlar.length) s.getRange(2, k['Sonuç'] + 1, satirlar.length, 1).setValues(satirlar.map(function (x) { return [x ? x.sonuc : '']; }));
+  return { yazilar: yazilar, satirlar: satirlar.filter(Boolean), iz: Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, iz.join('\n'), Utilities.Charset.UTF_8)) };
+}
+
+var WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', GDOC = 'application/vnd.google-apps.document';
+function dosyaAdi(a) { return sade(a).replace(/\.DOCX$/, '').trim(); }
+
+// Yalnızca yayındaki yazıların Word dosyası verilir. Klasördeki diğer dosyalar dışarıdan istenemez.
+function blogDosya(id) {
+  var b = blogOku(false); if (!b || !b.yazilar.some(function (y) { return y.dosya === id || y.dosyaEn === id; })) return {};
+  var f = DriveApp.getFileById(id), v = f.getMimeType() === GDOC ? UrlFetchApp.fetch('https://docs.google.com/document/d/' + id + '/export?format=docx', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getBlob() : f.getBlob();
+  return { veri: Utilities.base64Encode(v.getBytes()) };
 }
 
 function sayfaKur(d, ad, baslik, ornek, tarihSutunu, durumSutunu, durumlar) {
@@ -36,8 +119,10 @@ function sayfaKur(d, ad, baslik, ornek, tarihSutunu, durumSutunu, durumlar) {
   return s;
 }
 
-// Eğitim takvimini siteye verir. Yalnızca takvim sayfasını okur.
-function doGet() {
+// Eğitim takvimini, blog=liste ile yayındaki yazıları, blog=<dosya> ile yazının Word dosyasını verir.
+function doGet(e) {
+  var q = e && e.parameter && e.parameter.blog;
+  if (q) { var b = q === 'liste' ? blogOku(false) : null; return ContentService.createTextOutput(JSON.stringify(q === 'liste' ? { yazilar: b ? b.yazilar : [] } : blogDosya(q))).setMimeType(ContentService.MimeType.JSON); }
   var cache = CacheService.getScriptCache(), y = cache.get('takvim');
   if (!y) {
     var d = SpreadsheetApp.getActiveSpreadsheet(), a = d.getSheetByName(TAKVIM).getDataRange(), ham = a.getValues(), tz = d.getSpreadsheetTimeZone();

@@ -98,7 +98,6 @@ function check() {
 }
 function mail() { // ayarlar.js içindeki e-posta adresini sayfaya işler
   if (!AYAR.eposta) return;
-  document.querySelectorAll('[data-m]').forEach(a => a.href = a.dataset.m.replace('mailto:', 'mailto:' + AYAR.eposta));
   document.querySelectorAll('.em').forEach(d => { d.hidden = false; const a = d.querySelector('a'); a.href = 'mailto:' + AYAR.eposta; a.textContent = AYAR.eposta; });
 }
 function wizard() {
@@ -113,7 +112,13 @@ function wizard() {
   f.onsubmit = ev => { ev.preventDefault(); if (n < 2) return show(n + 1, true); const ad = $('w-ad'); if (!ad.value.trim()) { $('w-st').textContent = L('Adınızı yazın.', 'Please enter your name.'); return ad.focus(); }
     const m = ev.submitter?.value === 'mail' && AYAR.eposta, t = text(); if (!m && !f.dataset.wa) return; $('w-st').textContent = L('Mesajınız hazırlandı. Açılan pencereden göndermeyi unutmayın.', 'Your message is ready. Remember to send it from the window that opens.');
     location.href = m ? `mailto:${AYAR.eposta}?subject=${encodeURIComponent(L('Teklif talebi', 'Quote request'))}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}` : `https://wa.me/${f.dataset.wa}?text=${encodeURIComponent(t)}`; };
-  show(0);
+  // Hizmet sayfasından gelindiyse (teklif#ndt) o hizmet seçili olarak ikinci adımdan başlar
+  const pick = document.getElementById('s-' + (location.hash.match(/[#/]([a-z]+)$/) || [])[1]); if (pick) pick.checked = true; show(pick ? 1 : 0);
+}
+function blog() {
+  const box = document.getElementById('cards'); if (!box) return; const all = [...box.children], more = document.getElementById('bm'), s = document.getElementById('bs'), norm = t => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); let lim = 12;
+  const draw = () => { const w = norm(s?.value || '').split(/\s+/).filter(Boolean), hit = all.filter(a => w.every(x => norm(a.textContent).includes(x))); all.forEach(a => a.hidden = true); hit.slice(0, lim).forEach(a => a.hidden = false); more.hidden = hit.length <= lim; document.getElementById('bn').hidden = !!hit.length; };
+  more.onclick = () => { lim += 12; draw(); }; if (s) s.oninput = () => { lim = 12; draw(); }; draw();
 }
 function library() {
   const s = document.getElementById('ks'); if (!s) return; const norm = t => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -122,7 +127,7 @@ function library() {
 function boot() {
   scan(); tensile(); calendar(); check();
   document.querySelectorAll('.bar i').forEach((el, i) => { const a = i ? new Date(2026, 3, 15) : new Date(2026, 8, 16), b = i ? new Date(2029, 3, 14) : new Date(2029, 8, 30); el.style.setProperty('--p', Math.max(2, Math.min(100, (Date.now() - a) / (b - a) * 100)) + '%'); });
-mail(); wizard(); library();
+mail(); wizard(); library(); blog();
 }
 document.addEventListener('click', ev => {
   const n = ev.target.closest('[data-n]'), c = ev.target.closest('.code button'), menu = document.getElementById('menu'), nav = document.getElementById('nav');
