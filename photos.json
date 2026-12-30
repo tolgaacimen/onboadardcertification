@@ -1,0 +1,87 @@
+{
+ "hero": {
+  "file": "hero.webp",
+  "alt": "Koruyucu maskeyle kaynak yapan kaynakçı",
+  "w": 1900,
+  "h": 1267,
+  "kaynak": "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1",
+  "pos": "70% 40%"
+ },
+ "celik": {
+  "file": "celik.webp",
+  "alt": "Şantiyede inceleme yapan baretli mühendisler",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5"
+ },
+ "ofis": {
+  "file": "ofis.webp",
+  "alt": "Belgeler üzerinde çalışan iki kişi",
+  "w": 1200,
+  "h": 801,
+  "kaynak": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40"
+ },
+ "tesis": {
+  "file": "tesis.webp",
+  "alt": "Paslanmaz boru hatları olan endüstriyel tesis",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1513828583688-c52646db42da"
+ },
+ "kaynakci": {
+  "file": "kaynakci.webp",
+  "alt": "Kaynak yapan kaynakçı ve kıvılcımlar",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1"
+ },
+ "muayene": {
+  "file": "muayene.webp",
+  "alt": "Koruyucu gözlükle inceleme yapan uzman",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1581093588401-fbb62a02f120"
+ },
+ "tarama": {
+  "file": "tarama.webp",
+  "alt": "Ölçüm verisini dokunmatik ekranda inceleyen teknisyen",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1581092162384-8987c1d64718"
+ },
+ "numune": {
+  "file": "numune.webp",
+  "alt": "Atölyede metal parça üzerinde çalışan teknisyen",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1581092335397-9583eb92d232"
+ },
+ "egitim": {
+  "file": "egitim.webp",
+  "alt": "Teknik resim üzerinde çalışan katılımcı",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1581092160562-40aa08e78837"
+ },
+ "atolye": {
+  "file": "atolye.webp",
+  "alt": "Atölyede metal işlerken çıkan kıvılcımlar",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122"
+ },
+ "fabrika": {
+  "file": "fabrika.webp",
+  "alt": "Üretim hattında robot kollar",
+  "w": 1200,
+  "h": 800,
+  "kaynak": "https://images.unsplash.com/photo-1567789884554-0b844b597180"
+ },
+ "kurumsal": {
+  "file": "kurumsal.webp",
+  "alt": "El sıkışan iki kişi",
+  "w": 1200,
+  "h": 801,
+  "kaynak": "https://images.unsplash.com/photo-1521791136064-7986c2920216"
+ }
+}
