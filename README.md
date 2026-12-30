@@ -3,8 +3,8 @@
 Kurulum, yayına alma ve WhatsApp adımları: `kilavuz/OnBoard-kullanim-kilavuzu.pdf`
 
 ## Siteyi değiştirmek (kaynak dosyalar, Node.js gerekir)
-- `config.json`: telefon, WhatsApp, e-posta, adres, alan adı, takvim ve sorgu adresleri
-- `content.mjs`: hizmet metinleri. `standards.mjs`: bilgi köşesi. `wizard.mjs`: teklif sihirbazı soruları
+- `config.json`: `unvan` (resmî ticaret unvanı), `kvkkEposta` (KVKK başvuru adresi), telefon, WhatsApp, e-posta, adres, alan adı, takvim ve sorgu adresleri
+- `content.mjs`: hizmet metinleri. `standards.mjs`: bilgi köşesi. `wizard.mjs`: teklif sihirbazı soruları. `kvkk.mjs`: KVKK aydınlatma metni
 - `en.json`: İngilizce karşılıklar (Türkçe metin: İngilizce metin). Eksik kalanlar `en-eksik.json` dosyasına yazılır.
 - `node build.mjs`: siteyi `dist/` klasörüne üretir. Yayınlanacak klasör budur, İngilizce sayfalar `dist/en/` içindedir.
 - `domain` alanı arama motorları için site haritası ve dil bağlantılarında kullanılır.
