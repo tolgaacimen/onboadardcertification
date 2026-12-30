@@ -1,0 +1,7 @@
+{
+  // Cloudflare ayarları. "name" ile Cloudflare'daki proje adı aynı olmalıdır.
+  "name": "onboardcertification",
+  "compatibility_date": "2026-12-17",
+  "build": { "command": "node build.mjs" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

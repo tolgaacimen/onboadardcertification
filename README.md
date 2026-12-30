@@ -7,7 +7,11 @@ Kurulum, yayına alma ve WhatsApp adımları: `kilavuz/OnBoard-kullanim-kilavuzu
 - `content.mjs`: hizmet metinleri. `standards.mjs`: bilgi köşesi. `wizard.mjs`: teklif sihirbazı soruları
 - `en.json`: İngilizce karşılıklar (Türkçe metin: İngilizce metin). Eksik kalanlar `en-eksik.json` dosyasına yazılır.
 - `node build.mjs`: siteyi `dist/` klasörüne üretir. Yayınlanacak klasör budur, İngilizce sayfalar `dist/en/` içindedir.
-- `domain` alanı doldurulup yeniden üretilince arama motorları için site haritası ve dil bağlantıları eklenir.
+- `domain` alanı arama motorları için site haritası ve dil bağlantılarında kullanılır.
+- `uzantisiz: true` Cloudflare içindir (adresler `.html` olmadan). Başka bir barındırmada ya da dosyaları bilgisayarda açarken `false` yapın.
 
-Üretilmiş sitede e-posta, takvim ve sorgu adresleri `assets/ayarlar.js` dosyasından da değiştirilebilir.
+## Yayın (Cloudflare Workers)
+Repo Cloudflare'a bağlandığında `wrangler.jsonc` yeterlidir: build command boş, deploy command `npx wrangler deploy`. `main` dalına gelen her değişiklik siteyi kendiliğinden günceller.
+
+E-posta, takvim ve sorgu adreslerini `config.json` içinde değiştirin, `dist/assets/ayarlar.js` her üretimde buradan yazılır.
 Takvim ve belge tabloları AYRI Google dosyalarında tutulmalıdır: takvim herkese açık yayınlanır.

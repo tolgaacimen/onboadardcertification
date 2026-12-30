@@ -2,3 +2,6 @@ OnBoard-demo.html
 *.zip
 en-eksik.json
 .DS_Store
+dist/
+.wrangler/
+node_modules/
