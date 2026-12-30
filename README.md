@@ -1,6 +1,6 @@
 # OnBoard Certification web sitesi
 
-Kurulum, yayına alma ve WhatsApp adımları: `kilavuz/OnBoard-kullanim-kilavuzu.pdf`
+Günlük kullanım: `kilavuz/OnBoard-kullanim-kilavuzu.pdf`
 
 ## Siteyi değiştirmek (kaynak dosyalar, Node.js gerekir)
 - `config.json`: `unvan` (resmî ticaret unvanı), `kvkkEposta` (KVKK başvuru adresi), telefon, WhatsApp, e-posta, adres, alan adı, Google betiği adresi (`googleUrl`)
